@@ -1,0 +1,736 @@
+package school;
+
+import javax.swing.SwingUtilities;
+
+public class MainApp {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new LoginPage());
+    }
+}
+
+package school;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class LoginPage extends JFrame {
+
+    private JTextField usernameField;
+    private JPasswordField passwordField;
+
+    public LoginPage() {
+        setTitle("Login Page");
+        setSize(400,250);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10));
+
+        JLabel userLabel = new JLabel("Username:");
+        usernameField = new JTextField();
+        JLabel passLabel = new JLabel("Password:");
+        passwordField = new JPasswordField();
+        JButton loginButton = new JButton("Login");
+
+        loginButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String user = usernameField.getText().trim();
+                String pass = new String(passwordField.getPassword()).trim();
+
+                if (user.equals("admin") && pass.equals("1234")) {
+                    JOptionPane.showMessageDialog(LoginPage.this, "Login Successful!");
+                    dispose();
+                    new Dashboard();
+                } else {
+                    JOptionPane.showMessageDialog(LoginPage.this, "Invalid Username or Password");
+                }
+            }
+        });
+
+        panel.add(userLabel);
+        panel.add(usernameField);
+        panel.add(passLabel);
+        panel.add(passwordField);
+        panel.add(new JLabel());
+        panel.add(loginButton);
+
+        add(panel);
+        setVisible(true);
+    }
+}
+
+
+package school;
+
+import javax.swing.*;
+import java.awt.*;
+
+public class Dashboard extends JFrame {
+
+    private JButton studentBtn, staffBtn, academicBtn, attendanceBtn, parentBtn, viewAllBtn;
+
+    public Dashboard() {
+
+        setTitle("School Management System - Dashboard");
+        setSize(450, 600);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        JLabel title = new JLabel("School Management Dashboard", SwingConstants.CENTER);
+        title.setFont(new Font("Arial", Font.BOLD, 20));
+        add(title, BorderLayout.NORTH);
+
+        JPanel panel = new JPanel(new GridLayout(6, 1, 15, 15));
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
+
+        studentBtn = new JButton("Student Enrollment");
+        staffBtn = new JButton("Staff Records");
+        academicBtn = new JButton("Academic Performance");
+        attendanceBtn = new JButton("Attendance");
+        parentBtn = new JButton("Parent Communication");
+        viewAllBtn = new JButton("View All Records");   // ✔ AVAILABLE
+
+        Font f = new Font("Arial", Font.PLAIN, 18);
+        studentBtn.setFont(f);
+        staffBtn.setFont(f);
+        academicBtn.setFont(f);
+        attendanceBtn.setFont(f);
+        parentBtn.setFont(f);
+        viewAllBtn.setFont(f);
+
+        panel.add(studentBtn);
+        panel.add(staffBtn);
+        panel.add(academicBtn);
+        panel.add(attendanceBtn);
+        panel.add(parentBtn);
+        panel.add(viewAllBtn);
+
+        add(panel, BorderLayout.CENTER);
+
+        // Button Actions (open input forms)
+        studentBtn.addActionListener(e -> new StudentEnrollment());
+        staffBtn.addActionListener(e -> new StaffRecords());
+        academicBtn.addActionListener(e -> new AcademicPerformance());
+        attendanceBtn.addActionListener(e -> new Attendance());
+        parentBtn.addActionListener(e -> new ParentalCommunication());
+
+        // View all saved records window
+        viewAllBtn.addActionListener(e -> new ViewAllRecords());
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new Dashboard();
+    }
+}
+
+
+package school;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.FileWriter;
+import java.io.IOException;
+
+public class StudentEnrollment extends JFrame {
+
+    public StudentEnrollment() {
+        setTitle("Student Enrollment");
+        setSize(520, 380);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel panel = new JPanel(new GridLayout(5, 2, 10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        JLabel nameLabel = new JLabel("Student Name:");
+        JTextField nameField = new JTextField();
+        JLabel classLabel = new JLabel("Class:");
+        JTextField classField = new JTextField();
+        JLabel rollLabel = new JLabel("Roll No:");
+        JTextField rollField = new JTextField();
+        JButton saveButton = new JButton("Save");
+
+        panel.add(nameLabel);
+        panel.add(nameField);
+        panel.add(classLabel);
+        panel.add(classField);
+        panel.add(rollLabel);
+        panel.add(rollField);
+        panel.add(new JLabel()); // empty cell for layout
+        panel.add(saveButton);
+        
+        JButton viewButton = new JButton("View Saved Students");
+        panel.add(viewButton);
+        
+        saveButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                // Save logic
+            }
+        });
+
+        viewButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                try {
+                    String content = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("students.txt")));
+                    JOptionPane.showMessageDialog(null, content);
+                } catch (IOException ex) {
+                    JOptionPane.showMessageDialog(null, "Could not read saved details.");
+                }
+            }
+        });
+
+
+
+        add(panel, BorderLayout.CENTER);
+        setVisible(true);
+
+        // ActionListener for Save button
+        saveButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                String name = nameField.getText();
+                String className = classField.getText();
+                String rollNo = rollField.getText();
+
+                // Save to file
+                try {
+                    FileWriter writer = new FileWriter("students.txt", false); // append mode
+                    writer.write("Name: " + name + ", Class: " + className + ", Roll No: " + rollNo + "\n");
+                    writer.close();
+
+                    JOptionPane.showMessageDialog(null,
+                        "Student Details Saved:\nName: " + name +
+                        "\nClass: " + className +
+                        "\nRoll No: " + rollNo +
+                        "\n\nSaved to students.txt");
+                } catch (IOException ex) {
+                    JOptionPane.showMessageDialog(null, "Error saving details: " + ex.getMessage());
+                }
+            }
+        });
+    }
+
+    public static void main(String[] args) {
+        new StudentEnrollment();
+    }
+}
+
+
+package school;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.*;
+
+public class AcademicPerformance extends JFrame {
+
+    JTextField nameField, subjectField, marksField;
+    JButton saveBtn, visitBtn;
+
+    public AcademicPerformance() {
+
+        setTitle("Academic Performance");
+        setSize(500, 300);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        // Labels & Text fields
+        JLabel nameLabel = new JLabel("Student Name:");
+        nameField = new JTextField();
+
+        JLabel subjectLabel = new JLabel("Subject:");
+        subjectField = new JTextField();
+
+        JLabel marksLabel = new JLabel("Marks:");
+        marksField = new JTextField();
+
+        // Buttons
+        saveBtn = new JButton("Save");
+        visitBtn = new JButton("Visit Saved Details");
+
+        // Add components
+        panel.add(nameLabel);
+        panel.add(nameField);
+
+        panel.add(subjectLabel);
+        panel.add(subjectField);
+
+        panel.add(marksLabel);
+        panel.add(marksField);
+
+        panel.add(saveBtn);
+        panel.add(visitBtn);
+
+        add(panel);
+
+        // SAVE BUTTON ACTION
+        saveBtn.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                saveAcademicData();
+            }
+        });
+
+        // VISIT BUTTON ACTION
+        visitBtn.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                new AcademicRecordsPage();
+            }
+        });
+
+        setVisible(true);
+    }
+
+    // SAVE METHOD
+    private void saveAcademicData() {
+        String name = nameField.getText().trim();
+        String subject = subjectField.getText().trim();
+        String marks = marksField.getText().trim();
+
+        if (name.isEmpty() || subject.isEmpty() || marks.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please fill all fields!");
+            return;
+        }
+
+        try (FileWriter fw = new FileWriter("academic.txt", true)) {
+            fw.write("Name: " + name +
+                     ", Subject: " + subject +
+                     ", Marks: " + marks + "\n");
+
+            JOptionPane.showMessageDialog(this, "Academic Details Saved!");
+
+            nameField.setText("");
+            subjectField.setText("");
+            marksField.setText("");
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Error saving data.");
+        }
+    }
+
+    // VISIT PAGE (Shows saved records)
+    class AcademicRecordsPage extends JFrame {
+
+        public AcademicRecordsPage() {
+
+            setTitle("Saved Academic Records");
+            setSize(500, 400);
+            setLocationRelativeTo(null);
+            setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+            JTextArea area = new JTextArea();
+            area.setEditable(false);
+
+            try {
+                BufferedReader br = new BufferedReader(new FileReader("academic.txt"));
+                String line;
+
+                while ((line = br.readLine()) != null) {
+                    area.append(line + "\n");
+                }
+
+                br.close();
+
+            } catch (IOException ex) {
+                area.setText("No saved academic records found!");
+            }
+
+            add(new JScrollPane(area));
+            setVisible(true);
+        }
+    }
+
+    public static void main(String[] args) {
+        new AcademicPerformance();
+    }
+}
+
+
+package school;
+import javax.swing.*;
+import java.awt.*;
+import java.io.*;
+
+public class StaffRecords extends JFrame {
+
+    JTextField nameField, deptField, phoneField;
+    JButton saveBtn;
+
+    public StaffRecords() {
+        setTitle("Staff Records");
+        setSize(350, 300);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+        setLayout(new GridLayout(4, 2, 10, 10));
+
+        add(new JLabel("Staff Name:"));
+        nameField = new JTextField();
+        add(nameField);
+
+        add(new JLabel("Department:"));
+        deptField = new JTextField();
+        add(deptField);
+
+        add(new JLabel("Phone Number:"));
+        phoneField = new JTextField();
+        add(phoneField);
+
+        saveBtn = new JButton("Save");
+        add(saveBtn);
+
+        saveBtn.addActionListener(e -> saveDetails());
+
+        setVisible(true);
+    }
+
+    // DAILY RESET CHECK
+    private void checkDateReset(String filename) {
+        String today = java.time.LocalDate.now().toString();
+
+        try {
+            File file = new File(filename);
+            if (!file.exists()) return;
+
+            BufferedReader br = new BufferedReader(new FileReader(file));
+            String firstLine = br.readLine();
+            br.close();
+
+            // If date in file != today's date → clear file
+            if (firstLine == null || !firstLine.contains(today)) {
+                new FileWriter(filename, false).close();
+            }
+        } catch (Exception e) {}
+    }
+
+    private void saveDetails() {
+        String filename = "staff.txt";
+
+        checkDateReset(filename); // DAILY RESET
+
+        try (FileWriter fw = new FileWriter(filename, true)) {
+            String today = java.time.LocalDate.now().toString();
+
+            File f = new File(filename);
+            if (f.length() == 0) {
+                fw.write("DATE: " + today + "\n\n");
+            }
+
+            fw.write("Name: " + nameField.getText() + "\n");
+            fw.write("Department: " + deptField.getText() + "\n");
+            fw.write("Phone: " + phoneField.getText() + "\n");
+            fw.write("--------------------------------------\n");
+
+            JOptionPane.showMessageDialog(this, "Staff Record Saved!");
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error saving staff details!");
+        }
+    }
+}
+
+
+package school;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.*;
+import java.util.List;        // <-- ADD THIS
+import java.util.ArrayList;   // <-- ADD THIS
+
+
+public class ParentalCommunication extends JFrame {
+
+    JTextField parentField, studentField, phoneField;
+    JTextArea messageArea;
+    JButton sendButton, viewRepliesButton, schoolLoginButton;
+
+    public ParentalCommunication() {
+
+        setTitle("Parental Communication - Parent Side");
+        setSize(550, 550);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel panel = new JPanel(new GridLayout(8, 1, 10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        parentField = new JTextField();
+        studentField = new JTextField();
+        phoneField = new JTextField();
+        messageArea = new JTextArea(5, 20);
+
+        sendButton = new JButton("Send Message");
+        viewRepliesButton = new JButton("View School Replies");
+        schoolLoginButton = new JButton("School Login Window");
+
+        panel.add(new JLabel("Parent Name:"));
+        panel.add(parentField);
+
+        panel.add(new JLabel("Student Name:"));
+        panel.add(studentField);
+
+        panel.add(new JLabel("Phone Number:"));
+        panel.add(phoneField);
+
+        panel.add(new JLabel("Message:"));
+        panel.add(new JScrollPane(messageArea));
+
+        panel.add(sendButton);
+        panel.add(viewRepliesButton);
+        panel.add(schoolLoginButton);
+
+        add(panel);
+
+        setVisible(true);
+
+        // SEND MESSAGE
+        sendButton.addActionListener(e -> sendMessage());
+
+        // VIEW REPLIES
+        viewRepliesButton.addActionListener(e -> new ViewRepliesWindow());
+
+        // OPEN SCHOOL WINDOW
+        schoolLoginButton.addActionListener(e -> new SchoolCommunicationWindow());
+    }
+
+    // ====== PARENT SEND MESSAGE ======
+    private void sendMessage() {
+
+        String parent = parentField.getText();
+        String student = studentField.getText();
+        String phone = phoneField.getText();
+        String msg = messageArea.getText();
+
+        if (parent.isEmpty() || student.isEmpty() || phone.isEmpty() || msg.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "All fields required!");
+            return;
+        }
+
+        try {
+            FileWriter fw = new FileWriter("messages.txt", true);
+
+            fw.write("------ Parent Message ------\n");
+            fw.write("Parent Name : " + parent + "\n");
+            fw.write("Student Name: " + student + "\n");
+            fw.write("Phone Number: " + phone + "\n");
+            fw.write("Message     : " + msg + "\n");
+            fw.write("Reply       : (No reply yet)\n");
+            fw.write("----------------------------\n\n");
+
+            fw.close();
+
+            JOptionPane.showMessageDialog(this, "Message Sent Successfully!");
+
+            parentField.setText("");
+            studentField.setText("");
+            phoneField.setText("");
+            messageArea.setText("");
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error sending message!");
+        }
+    }
+
+    // ====== SCHOOL VIEW & REPLY WINDOW ======
+    class SchoolCommunicationWindow extends JFrame {
+
+        JTextArea displayArea;
+        JTextField replyField;
+        JButton replyButton;
+
+        public SchoolCommunicationWindow() {
+
+            setTitle("School Communication - Reply Window");
+            setSize(600, 500);
+            setLocationRelativeTo(null);
+            setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+            displayArea = new JTextArea();
+            displayArea.setEditable(false);
+
+            replyField = new JTextField();
+            replyButton = new JButton("Send Reply");
+
+            loadMessages();
+
+            replyButton.addActionListener(e -> sendReply());
+
+            add(new JScrollPane(displayArea), BorderLayout.CENTER);
+            add(replyField, BorderLayout.SOUTH);
+            add(replyButton, BorderLayout.NORTH);
+
+            setVisible(true);
+        }
+
+        // Load messages
+        private void loadMessages() {
+            try {
+                displayArea.setText("");
+                BufferedReader br = new BufferedReader(new FileReader("messages.txt"));
+                String line;
+
+                while ((line = br.readLine()) != null) {
+                    displayArea.append(line + "\n");
+                }
+
+                br.close();
+            } catch (Exception ex) {
+                displayArea.setText("No messages found.");
+            }
+        }
+
+        // Reply to last message
+        private void sendReply() {
+            String reply = replyField.getText();
+
+            if (reply.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Enter reply text!");
+                return;
+            }
+
+            try {
+                File file = new File("messages.txt");
+                List<String> lines = new ArrayList<>();
+
+                BufferedReader br = new BufferedReader(new FileReader(file));
+                String line;
+
+                while ((line = br.readLine()) != null) {
+                    if (line.startsWith("Reply       :"))
+                        lines.add("Reply       : " + reply);  // replace reply
+                    else
+                        lines.add(line);
+                }
+                br.close();
+
+                FileWriter fw = new FileWriter(file);
+                for (String l : lines) fw.write(l + "\n");
+                fw.close();
+
+                JOptionPane.showMessageDialog(this, "Reply Sent!");
+                replyField.setText("");
+                loadMessages();
+
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error sending reply!");
+            }
+        }
+    }
+
+    // ===== PARENT VIEW REPLIES =====
+    class ViewRepliesWindow extends JFrame {
+
+        public ViewRepliesWindow() {
+
+            setTitle("Replies from School");
+            setSize(500, 400);
+            setLocationRelativeTo(null);
+            setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+            JTextArea area = new JTextArea();
+            area.setEditable(false);
+
+            try {
+                BufferedReader br = new BufferedReader(new FileReader("messages.txt"));
+                String line;
+
+                while ((line = br.readLine()) != null) {
+                    if (line.startsWith("Parent Name") || 
+                        line.startsWith("Phone Number") ||
+                        line.startsWith("Reply"))
+                        area.append(line + "\n");
+                }
+
+                br.close();
+
+            } catch (Exception ex) {
+                area.setText("No replies yet!");
+            }
+
+            add(new JScrollPane(area));
+            setVisible(true);
+        }
+    }
+
+    public static void main(String[] args) {
+        new ParentalCommunication();
+    }
+}
+
+
+package school;
+
+import javax.swing.*;
+import java.awt.*;
+import java.io.*;
+
+public class ViewAllRecords extends JFrame {
+
+    JButton studentBtn, staffBtn, academicBtn, attendanceBtn, parentBtn;
+
+    public ViewAllRecords() {
+
+        setTitle("View All Records");
+        setSize(400, 350);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+        JPanel panel = new JPanel(new GridLayout(5, 1, 10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        studentBtn = new JButton("Student Enrollment Records");
+        staffBtn = new JButton("Staff Records");
+        academicBtn = new JButton("Academic Performance Records");
+        attendanceBtn = new JButton("Attendance Records");
+        parentBtn = new JButton("Parent Communication Records");
+
+        panel.add(studentBtn);
+        panel.add(staffBtn);
+        panel.add(academicBtn);
+        panel.add(attendanceBtn);
+        panel.add(parentBtn);
+
+        add(panel);
+
+        studentBtn.addActionListener(e -> showFile("students.txt", "Student Enrollment Records"));
+        staffBtn.addActionListener(e -> showFile("staff.txt", "Staff Records"));
+        academicBtn.addActionListener(e -> showFile("academic.txt", "Academic Performance"));
+        attendanceBtn.addActionListener(e -> showFile("attendance.txt", "Attendance Records"));
+        parentBtn.addActionListener(e -> showFile("parents.txt", "Parent Communication Records"));
+
+        setVisible(true);
+    }
+
+    private void showFile(String filename, String title) {
+        JFrame frame = new JFrame(title);
+        frame.setSize(500, 400);
+        frame.setLocationRelativeTo(this);
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+        JTextArea area = new JTextArea();
+        area.setEditable(false);
+
+        try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                area.append(line + "\n");
+            }
+        } catch (Exception e) {
+            area.setText("No records found!");
+        }
+
+        frame.add(new JScrollPane(area));
+        frame.setVisible(true);
+    }
+}
+
+
